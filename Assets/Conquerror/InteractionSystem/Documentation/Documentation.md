@@ -20,6 +20,8 @@ Run `Conquerror > Interaction > Build Demo Scene`. It builds and saves `Demo/Int
 
 The demo shows a door, a lever that switches a lamp, a hold-to-search crate that reveals a key, a locked sliding door that needs that key, an NPC placeholder and a treasure pickup.
 
+Everything is built from basic shapes with generated materials (`Demo/Materials`). Each object is also saved as a prefab in `Demo/Prefabs` (`Door`, `LockedDoor`, `Lever`, `Crate`, `RedKey`, `Npc`, `Treasure`, `Lamp`, `DemoPlayer`, `DemoRoom`), so you can drop them into your own scenes. Scene-specific wiring (the toast messages, the lever-to-lamp link, the crate revealing the key) lives on the scene instances, not in the prefabs.
+
 ## Components
 
 ### Interactor

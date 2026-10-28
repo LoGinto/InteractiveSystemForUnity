@@ -12,6 +12,7 @@ namespace Conquerror.Interaction.Demo
         const string Root = "Assets/Conquerror/InteractionSystem/Demo";
         const string ScenePath = Root + "/InteractionDemo.unity";
         const string MaterialsPath = Root + "/Materials";
+        const string PrefabsPath = Root + "/Prefabs";
 
         static Shader shader;
 
@@ -20,7 +21,8 @@ namespace Conquerror.Interaction.Demo
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
-            if (!AssetDatabase.IsValidFolder(MaterialsPath)) AssetDatabase.CreateFolder(Root, "Materials");
+            EnsureFolder("Materials");
+            EnsureFolder("Prefabs");
             shader = ResolveShader();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
@@ -49,7 +51,7 @@ namespace Conquerror.Interaction.Demo
             BuildLever(darkMat, leverMat, lamp);
             BuildCrateAndKey(crateMat, keyMat, toast);
             BuildNpc(npcMat, toast);
-            BuildTreasure(wallMat, goldMat, toast);
+            BuildTreasure(goldMat, toast);
             BuildPlayer();
 
             new GameObject("InteractionPromptUI").AddComponent<InteractionPromptUI>();
@@ -57,26 +59,33 @@ namespace Conquerror.Interaction.Demo
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("Interaction demo scene saved to " + ScenePath);
+            Debug.Log("Interaction demo scene saved to " + ScenePath + ". Prefabs saved to " + PrefabsPath + ".");
         }
 
         static void BuildRoom(Material floorMat, Material wallMat)
         {
-            Box("Floor", new Vector3(0f, -0.1f, 4f), new Vector3(10f, 0.2f, 20f), floorMat);
-            Box("WallWest", new Vector3(-5.25f, 1.75f, 4f), new Vector3(0.5f, 3.5f, 20.5f), wallMat);
-            Box("WallEast", new Vector3(5.25f, 1.75f, 4f), new Vector3(0.5f, 3.5f, 20.5f), wallMat);
-            Box("WallSouth", new Vector3(0f, 1.75f, -6.25f), new Vector3(11f, 3.5f, 0.5f), wallMat);
-            Box("WallNorth", new Vector3(0f, 1.75f, 14.25f), new Vector3(11f, 3.5f, 0.5f), wallMat);
-            BuildPartition("PartitionA", 2f, wallMat);
-            BuildPartition("PartitionB", 10f, wallMat);
+            GameObject room = new GameObject("DemoRoom");
+            Transform parent = room.transform;
+
+            Box("Floor", new Vector3(0f, -0.1f, 4f), new Vector3(10f, 0.2f, 20f), floorMat, parent);
+            Box("WallWest", new Vector3(-5.25f, 1.75f, 4f), new Vector3(0.5f, 3.5f, 20.5f), wallMat, parent);
+            Box("WallEast", new Vector3(5.25f, 1.75f, 4f), new Vector3(0.5f, 3.5f, 20.5f), wallMat, parent);
+            Box("WallSouth", new Vector3(0f, 1.75f, -6.25f), new Vector3(11f, 3.5f, 0.5f), wallMat, parent);
+            Box("WallNorth", new Vector3(0f, 1.75f, 14.25f), new Vector3(11f, 3.5f, 0.5f), wallMat, parent);
+            BuildPartition("PartitionA", 2f, wallMat, parent);
+            BuildPartition("PartitionB", 10f, wallMat, parent);
+            Box("Pedestal", new Vector3(0f, 0.35f, 12.5f), new Vector3(0.8f, 0.7f, 0.8f), wallMat, parent);
+
+            Prefabize(room);
         }
 
-        static void BuildPartition(string name, float z, Material wallMat)
+        static void BuildPartition(string name, float z, Material wallMat, Transform parent)
         {
-            Transform parent = new GameObject(name).transform;
-            Box("Left", new Vector3(-3f, 1.75f, z), new Vector3(4f, 3.5f, 0.4f), wallMat, parent);
-            Box("Right", new Vector3(3f, 1.75f, z), new Vector3(4f, 3.5f, 0.4f), wallMat, parent);
-            Box("Lintel", new Vector3(0f, 3f, z), new Vector3(2f, 1f, 0.4f), wallMat, parent);
+            Transform group = new GameObject(name).transform;
+            group.SetParent(parent, false);
+            Box("Left", new Vector3(-3f, 1.75f, z), new Vector3(4f, 3.5f, 0.4f), wallMat, group);
+            Box("Right", new Vector3(3f, 1.75f, z), new Vector3(4f, 3.5f, 0.4f), wallMat, group);
+            Box("Lintel", new Vector3(0f, 3f, z), new Vector3(2f, 1f, 0.4f), wallMat, group);
         }
 
         static void BuildDoor(Material doorMat)
@@ -89,6 +98,8 @@ namespace Conquerror.Interaction.Demo
             SetEnum(door, "style", (int)Door.Style.Rotate);
             SetVector(door, "openRotation", new Vector3(0f, -90f, 0f));
             root.AddComponent<InteractableHighlight>();
+
+            Prefabize(root);
         }
 
         static void BuildLockedDoor(Material lockedMat, DemoToast toast)
@@ -105,7 +116,10 @@ namespace Conquerror.Interaction.Demo
             SetString(door, "lockedPrompt", "Locked - find the red key");
             root.AddComponent<InteractableHighlight>();
 
-            UnityEventTools.AddStringPersistentListener(door.onInteractFailed, toast.Show, "The door is locked. Find the red key.");
+            GameObject instance = Prefabize(root);
+            Door placed = instance.GetComponent<Door>();
+            UnityEventTools.AddStringPersistentListener(placed.onInteractFailed, toast.Show, "The door is locked. Find the red key.");
+            PrefabUtility.RecordPrefabInstancePropertyModifications(placed);
         }
 
         static DemoLamp BuildLamp(Material darkMat, Material lampMat)
@@ -139,7 +153,9 @@ namespace Conquerror.Interaction.Demo
             DemoLamp lamp = root.AddComponent<DemoLamp>();
             lamp.lamp = light;
             lamp.bulb = bulb.GetComponent<Renderer>();
-            return lamp;
+
+            GameObject instance = Prefabize(root);
+            return instance.GetComponent<DemoLamp>();
         }
 
         static void BuildLever(Material darkMat, Material leverMat, DemoLamp lamp)
@@ -161,28 +177,38 @@ namespace Conquerror.Interaction.Demo
             SetString(lever, "onPrompt", "Push lever back");
             root.AddComponent<InteractableHighlight>();
 
-            UnityEventTools.AddBoolPersistentListener(lever.onTurnedOn, lamp.SetOn, true);
-            UnityEventTools.AddBoolPersistentListener(lever.onTurnedOff, lamp.SetOn, false);
+            GameObject instance = Prefabize(root);
+            SwitchInteractable placed = instance.GetComponent<SwitchInteractable>();
+            UnityEventTools.AddBoolPersistentListener(placed.onTurnedOn, lamp.SetOn, true);
+            UnityEventTools.AddBoolPersistentListener(placed.onTurnedOff, lamp.SetOn, false);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(placed);
         }
 
         static void BuildCrateAndKey(Material crateMat, Material keyMat, DemoToast toast)
         {
-            GameObject crate = Box("Crate", new Vector3(3f, 0.4f, 6f), new Vector3(1.2f, 0.8f, 0.9f), crateMat);
+            GameObject crate = Box("Crate", new Vector3(3f, 0.4f, 6f), new Vector3(1.2f, 0.8f, 0.9f), crateMat, null);
             Interactable crateInteractable = crate.AddComponent<Interactable>();
             SetString(crateInteractable, "prompt", "Hold to search crate");
             SetFloat(crateInteractable, "holdDuration", 2f);
             SetBool(crateInteractable, "oneShot", true);
             crate.AddComponent<InteractableHighlight>();
+            GameObject crateInstance = Prefabize(crate);
 
-            GameObject key = Box("RedKey", new Vector3(3f, 0.88f, 6f), new Vector3(0.3f, 0.08f, 0.15f), keyMat);
+            GameObject key = Box("RedKey", new Vector3(3f, 0.88f, 6f), new Vector3(0.3f, 0.08f, 0.15f), keyMat, null);
             Pickup pickup = key.AddComponent<Pickup>();
             SetString(pickup, "prompt", "Take red key");
             SetString(pickup, "itemId", "red_key");
             key.AddComponent<InteractableHighlight>();
-            UnityEventTools.AddStringPersistentListener(pickup.onPickedUp, toast.Show, "Picked up the red key.");
-            key.SetActive(false);
+            GameObject keyInstance = Prefabize(key);
 
-            UnityEventTools.AddBoolPersistentListener(crateInteractable.onInteract, key.SetActive, true);
+            Pickup placedPickup = keyInstance.GetComponent<Pickup>();
+            UnityEventTools.AddStringPersistentListener(placedPickup.onPickedUp, toast.Show, "Picked up the red key.");
+            PrefabUtility.RecordPrefabInstancePropertyModifications(placedPickup);
+            keyInstance.SetActive(false);
+
+            Interactable placedCrate = crateInstance.GetComponent<Interactable>();
+            UnityEventTools.AddBoolPersistentListener(placedCrate.onInteract, keyInstance.SetActive, true);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(placedCrate);
         }
 
         static void BuildNpc(Material npcMat, DemoToast toast)
@@ -196,16 +222,19 @@ namespace Conquerror.Interaction.Demo
             Interactable interactable = npc.AddComponent<Interactable>();
             SetString(interactable, "prompt", "Talk");
             npc.AddComponent<InteractableHighlight>();
+            npc.AddComponent<DemoNpc>();
 
-            DemoNpc demoNpc = npc.AddComponent<DemoNpc>();
-            demoNpc.toast = toast;
-            UnityEventTools.AddPersistentListener(interactable.onInteract, demoNpc.Talk);
+            GameObject instance = Prefabize(npc);
+            DemoNpc placedNpc = instance.GetComponent<DemoNpc>();
+            SetRef(placedNpc, "toast", toast);
+            Interactable placed = instance.GetComponent<Interactable>();
+            UnityEventTools.AddPersistentListener(placed.onInteract, placedNpc.Talk);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(placed);
         }
 
-        static void BuildTreasure(Material pedestalMat, Material goldMat, DemoToast toast)
+        static void BuildTreasure(Material goldMat, DemoToast toast)
         {
-            Box("Pedestal", new Vector3(0f, 0.35f, 12.5f), new Vector3(0.8f, 0.7f, 0.8f), pedestalMat);
-            GameObject treasure = Box("Treasure", new Vector3(0f, 0.95f, 12.5f), new Vector3(0.4f, 0.4f, 0.4f), goldMat);
+            GameObject treasure = Box("Treasure", new Vector3(0f, 0.95f, 12.5f), new Vector3(0.4f, 0.4f, 0.4f), goldMat, null);
             treasure.transform.rotation = Quaternion.Euler(0f, 45f, 0f);
 
             Pickup pickup = treasure.AddComponent<Pickup>();
@@ -213,12 +242,16 @@ namespace Conquerror.Interaction.Demo
             SetString(pickup, "itemId", "treasure");
             SetBool(pickup, "grantAsKey", false);
             treasure.AddComponent<InteractableHighlight>();
-            UnityEventTools.AddStringPersistentListener(pickup.onPickedUp, toast.Show, "You found the treasure. Demo complete.");
+
+            GameObject instance = Prefabize(treasure);
+            Pickup placed = instance.GetComponent<Pickup>();
+            UnityEventTools.AddStringPersistentListener(placed.onPickedUp, toast.Show, "You found the treasure. Demo complete.");
+            PrefabUtility.RecordPrefabInstancePropertyModifications(placed);
         }
 
         static void BuildPlayer()
         {
-            GameObject player = new GameObject("Player");
+            GameObject player = new GameObject("DemoPlayer");
             player.transform.position = new Vector3(0f, 0.05f, -4.5f);
 
             CharacterController controller = player.AddComponent<CharacterController>();
@@ -239,9 +272,26 @@ namespace Conquerror.Interaction.Demo
 
             player.AddComponent<KeyRing>();
             player.AddComponent<Interactor>();
+
+            Prefabize(player);
         }
 
-        static GameObject Box(string name, Vector3 position, Vector3 scale, Material material, Transform parent = null)
+        static GameObject Prefabize(GameObject go)
+        {
+            Vector3 position = go.transform.position;
+            Quaternion rotation = go.transform.rotation;
+            go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+
+            string path = PrefabsPath + "/" + go.name + ".prefab";
+            GameObject asset = PrefabUtility.SaveAsPrefabAsset(go, path);
+            Object.DestroyImmediate(go);
+
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+            instance.transform.SetPositionAndRotation(position, rotation);
+            return instance;
+        }
+
+        static GameObject Box(string name, Vector3 position, Vector3 scale, Material material, Transform parent)
         {
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -250,6 +300,11 @@ namespace Conquerror.Interaction.Demo
             go.transform.localScale = scale;
             go.GetComponent<Renderer>().sharedMaterial = material;
             return go;
+        }
+
+        static void EnsureFolder(string name)
+        {
+            if (!AssetDatabase.IsValidFolder(Root + "/" + name)) AssetDatabase.CreateFolder(Root, name);
         }
 
         static Shader ResolveShader()

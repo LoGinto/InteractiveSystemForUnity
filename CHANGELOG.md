@@ -8,4 +8,4 @@
 - KeyRing
 - InteractionPromptUI with hold ring and crosshair, InteractableHighlight
 - Input System and legacy Input Manager support
-- Demo scene builder and first-person demo controller
+- Demo scene builder (basic shapes, generated materials, saved prefabs) and first-person demo controller
