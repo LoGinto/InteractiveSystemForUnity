@@ -18,6 +18,8 @@ Copy `Assets/Conquerror` into your project's `Assets` folder. Let Unity import i
 
 `Conquerror > Interaction > Build Demo Scene`, open `Assets/Conquerror/InteractionSystem/Demo/InteractionDemo.unity`, press Play.
 
+First time running it? Follow `TESTING.md`. `Conquerror > Interaction > Validate Setup` checks input, TextMeshPro and scene setup in one click.
+
 ## Docs
 
 `Assets/Conquerror/InteractionSystem/Documentation/Documentation.md`

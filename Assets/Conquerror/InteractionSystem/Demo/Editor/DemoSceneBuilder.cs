@@ -16,6 +16,18 @@ namespace Conquerror.Interaction.Demo
 
         static Shader shader;
 
+        [MenuItem("Conquerror/Interaction/Open Demo Scene")]
+        public static void Open()
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
+            {
+                Build();
+                return;
+            }
+
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(ScenePath);
+        }
+
         [MenuItem("Conquerror/Interaction/Build Demo Scene")]
         public static void Build()
         {
