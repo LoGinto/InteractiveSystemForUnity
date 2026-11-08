@@ -41,6 +41,7 @@ namespace Conquerror.Interaction
         public event Action<IInteractable> Interacted;
         public event Action<IInteractable> InteractFailed;
         public event Action<float> HoldProgressChanged;
+        public event Action<string, Pickup> ItemPickedUp;
 
         public DetectionMode Mode { get => mode; set => mode = value; }
         public float MaxDistance { get => maxDistance; set => maxDistance = Mathf.Max(0.1f, value); }
@@ -256,6 +257,11 @@ namespace Conquerror.Interaction
             Behaviour behaviour = target as Behaviour;
             if (behaviour != null && !behaviour.isActiveAndEnabled) return false;
             return true;
+        }
+
+        internal void RaiseItemPickedUp(string itemId, Pickup pickup)
+        {
+            ItemPickedUp?.Invoke(itemId, pickup);
         }
 
         void OnValidate()

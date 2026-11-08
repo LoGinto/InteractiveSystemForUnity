@@ -17,8 +17,6 @@ namespace Conquerror.Interaction
 
         public StringUnityEvent onPickedUp = new StringUnityEvent();
 
-        public static event Action<string, Interactor> ItemPickedUp;
-
         public string ItemId => itemId;
 
         public Pickup()
@@ -26,18 +24,12 @@ namespace Conquerror.Interaction
             prompt = "Pick up";
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics()
-        {
-            ItemPickedUp = null;
-        }
-
         protected override void HandleInteract(Interactor interactor)
         {
             if (grantAsKey && interactor != null && interactor.Keys != null) interactor.Keys.Add(itemId);
 
             onPickedUp.Invoke(itemId);
-            ItemPickedUp?.Invoke(itemId, interactor);
+            if (interactor != null) interactor.RaiseItemPickedUp(itemId, this);
 
             if (destroyOnPickup) Destroy(gameObject);
             else gameObject.SetActive(false);

@@ -20,6 +20,7 @@ namespace Conquerror.Interaction.UI
         string lastPrompt;
         string lastLabel;
         float lastProgress = -1f;
+        Sprite ringSprite;
 
         void Awake()
         {
@@ -27,6 +28,12 @@ namespace Conquerror.Interaction.UI
             if (label == null && buildDefaultUI) BuildDefaultUI();
             Refresh(null);
             ApplyProgress(0f);
+        }
+
+        void OnDestroy()
+        {
+            RingSprite.Destroy(ringSprite);
+            ringSprite = null;
         }
 
         void Update()
@@ -138,7 +145,7 @@ namespace Conquerror.Interaction.UI
             }
         }
 
-        static Image CreateRingImage(string name, RectTransform parent)
+        Image CreateRingImage(string name, RectTransform parent)
         {
             GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
             RectTransform rect = go.GetComponent<RectTransform>();
@@ -149,7 +156,8 @@ namespace Conquerror.Interaction.UI
             rect.offsetMax = Vector2.zero;
 
             Image image = go.GetComponent<Image>();
-            image.sprite = RingSprite.Get();
+            if (ringSprite == null) ringSprite = RingSprite.Create();
+            image.sprite = ringSprite;
             image.raycastTarget = false;
             return image;
         }

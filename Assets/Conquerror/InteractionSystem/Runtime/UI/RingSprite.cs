@@ -4,12 +4,8 @@ namespace Conquerror.Interaction.UI
 {
     internal static class RingSprite
     {
-        static Sprite sprite;
-
-        public static Sprite Get()
+        public static Sprite Create()
         {
-            if (sprite != null) return sprite;
-
             const int size = 128;
             Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
             texture.hideFlags = HideFlags.HideAndDontSave;
@@ -36,9 +32,18 @@ namespace Conquerror.Interaction.UI
             texture.SetPixels32(pixels);
             texture.Apply();
 
-            sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
             sprite.hideFlags = HideFlags.HideAndDontSave;
             return sprite;
+        }
+
+        public static void Destroy(Sprite sprite)
+        {
+            if (sprite == null) return;
+
+            Texture2D texture = sprite.texture;
+            Object.Destroy(sprite);
+            if (texture != null) Object.Destroy(texture);
         }
     }
 }

@@ -123,6 +123,7 @@ footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; }
   <a href="#components">Components</a>
   <a href="#code">For programmers</a>
   <a href="#faq">Troubleshooting</a>
+  <a href="#changes">What&#39;s changed</a>
   <a href="#learn">Learn more</a>
 </nav>
 
@@ -136,7 +137,7 @@ footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; }
   <li><b>UI:</b> create an empty object and add <code>InteractionPromptUI</code>. It builds the on-screen prompt for you.</li>
   <li>Press Play, look at the object, press <kbd>E</kbd>.</li>
 </ol>
-<div class="tip">Prompt text is blank? Use <b>Window &rsaquo; TextMeshPro &rsaquo; Import TMP Essential Resources</b> once. Then run <b>Conquerror &rsaquo; Interaction &rsaquo; Validate Setup</b>, which checks everything in one click.</div>
+<div class="tip">Prompt text is blank? Use <b>Window &rsaquo; TextMeshPro &rsaquo; Import TMP Essential Resources</b> once.</div>
 </section>
 
 <section>
@@ -149,7 +150,7 @@ footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; }
   <tr><td><kbd>E</kbd> (gamepad: West button)</td><td>Interact. Hold it on the crate.</td></tr>
   <tr><td><kbd>Esc</kbd> / click</td><td>Free the mouse / lock it again</td></tr>
 </table></div>
-<p>Every demo object is also a ready-made prefab in <code>Demo/Prefabs</code>, so you can drag them into your own scenes. <b>Conquerror &rsaquo; Interaction &rsaquo; Build Demo Scene</b> rebuilds the demo from scratch.</p>
+<p>Every demo object is also a ready-made prefab in <code>Demo/Prefabs</code>, so you can drag them into your own scenes.</p>
 </section>
 
 <section>
@@ -231,7 +232,7 @@ footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; }
 <div class="table"><table>
   <tr><th>Component</th><th>What it does</th></tr>
   <tr><td>Door</td><td>Rotates or slides open. Build it closed and put the pivot on the hinge. Events: On Opened, On Closed.</td></tr>
-  <tr><td>Pickup</td><td>Picked up and removed. Gives its <b>Item Id</b> as a key. Event: On Picked Up.</td></tr>
+  <tr><td>Pickup</td><td>Picked up and removed. Gives its <b>Item Id</b> as a key. Event: On Picked Up. From code, use <code>Interactor.ItemPickedUp</code>.</td></tr>
   <tr><td>SwitchInteractable</td><td>Lever or button. Toggle or Momentary, with an optional moving handle. Events: On Turned On, On Turned Off.</td></tr>
 </table></div>
 
@@ -268,14 +269,18 @@ public class Radio : Interactable
 
 <h3>Listen from code</h3>
 <pre><code>interactor.Interacted += target =&gt; Debug.Log("Used " + target);
-Pickup.ItemPickedUp += (itemId, who) =&gt; inventory.Add(itemId);</code></pre>
-<p><code>Interactor</code> events: <code>FocusChanged</code>, <code>Interacted</code>, <code>InteractFailed</code>, <code>HoldProgressChanged</code>. <code>Interactable</code> events: <code>Interacted</code>, <code>FocusGained</code>, <code>FocusLost</code>, <code>InteractFailed</code>.</p>
+interactor.ItemPickedUp += (itemId, pickup) =&gt; inventory.Add(itemId);</code></pre>
+<p><code>Interactor</code> events: <code>FocusChanged</code>, <code>Interacted</code>, <code>InteractFailed</code>, <code>HoldProgressChanged</code>, <code>ItemPickedUp</code>. <code>Interactable</code> events: <code>Interacted</code>, <code>FocusGained</code>, <code>FocusLost</code>, <code>InteractFailed</code>.</p>
 
 <h3>Custom input</h3>
 <p>Implement <code>IInteractionInput</code> (<code>InteractPressed</code>, <code>InteractHeld</code>, <code>InteractLabel</code>) and call <code>interactor.SetInput(yourInput)</code>.</p>
+<p>If the Input System package is on, the Interactor picks it up by itself. Otherwise it uses the old Input Manager. You don&#39;t have to register anything.</p>
+
+<h3>Fast Enter Play Mode</h3>
+<p>Unity 6.6 projects skip domain reload by default, so static variables keep their values between Play sessions. The runtime code has no static state, and every event lives on a component, so nothing carries over from one Play session to the next. Your own scripts should follow the same rule: subscribe in <code>OnEnable</code> and unsubscribe in <code>OnDisable</code>.</p>
 
 <h3>Not included on purpose</h3>
-<p>Inventory, saving and quests. Connect your own systems through <code>KeyRing</code> and <code>Pickup.ItemPickedUp</code>.</p>
+<p>Inventory, saving and quests. Connect your own systems through <code>KeyRing</code> and <code>Interactor.ItemPickedUp</code>.</p>
 </section>
 
 <section>
@@ -286,8 +291,19 @@ Pickup.ItemPickedUp += (itemId, who) =&gt; inventory.Add(itemId);</code></pre>
   <tr><td>Prompt text is blank</td><td>Import TMP Essential Resources (see Quick start).</td></tr>
   <tr><td>Third person: ray hits my player</td><td>Put the player on its own layer and remove that layer from Layer Mask.</td></tr>
   <tr><td>A trigger zone blocks interaction</td><td>Remove the zone's layer from Layer Mask.</td></tr>
-  <tr><td>Objects look pink</td><td>The materials don't match your render pipeline. Run <b>Build Demo Scene</b> to regenerate them.</td></tr>
-  <tr><td>Not sure what's wrong</td><td><b>Conquerror &rsaquo; Interaction &rsaquo; Validate Setup</b>.</td></tr>
+  <tr><td>Objects look pink</td><td>The demo materials don&#39;t match your render pipeline. Use <b>Window &rsaquo; Rendering &rsaquo; Render Pipeline Converter</b>, or set the materials in <code>Demo/Materials</code> to your pipeline&#39;s Lit shader.</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2 id="changes">What&#39;s changed</h2>
+<p>If you used the earlier version from GitHub, here&#39;s what moved.</p>
+<div class="table"><table>
+  <tr><th>Before</th><th>Now</th></tr>
+  <tr><td><code>Pickup.ItemPickedUp</code> (static)</td><td><code>interactor.ItemPickedUp</code> on the player. The second argument is now the <code>Pickup</code>, not the <code>Interactor</code>.</td></tr>
+  <tr><td><code>InteractionInputProvider.InputSystemFactory</code></td><td>Removed. The Input System is found by itself. For custom input, call <code>interactor.SetInput</code>.</td></tr>
+  <tr><td><b>Conquerror &rsaquo; Interaction</b> menu</td><td>Removed: Build Demo Scene, Open Demo Scene and Validate Setup. The demo scene, prefabs and materials ship ready to use. Open <code>Demo/InteractionDemo.unity</code> directly.</td></tr>
+  <tr><td>Prompt ring sprite shared through a static cache</td><td>Each <code>InteractionPromptUI</code> makes its own and cleans it up when it&#39;s destroyed.</td></tr>
 </table></div>
 </section>
 

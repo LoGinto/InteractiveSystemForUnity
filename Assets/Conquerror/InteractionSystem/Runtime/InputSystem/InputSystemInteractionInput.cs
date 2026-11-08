@@ -1,13 +1,18 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.Scripting;
+
+[assembly: AlwaysLinkAssembly]
 
 namespace Conquerror.Interaction
 {
+    [Preserve]
     public sealed class InputSystemInteractionInput : IInteractionInput
     {
         readonly InteractKey key;
 
+        [Preserve]
         public InputSystemInteractionInput(InteractKey key)
         {
             this.key = key;
@@ -58,15 +63,6 @@ namespace Conquerror.Interaction
                 case InteractKey.Enter: return keyboard.enterKey;
                 default: return keyboard.eKey;
             }
-        }
-    }
-
-    internal static class InputSystemRegistration
-    {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Register()
-        {
-            InteractionInputProvider.InputSystemFactory = k => new InputSystemInteractionInput(k);
         }
     }
 }

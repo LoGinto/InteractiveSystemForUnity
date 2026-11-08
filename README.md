@@ -12,6 +12,7 @@ A lightweight 3D interaction system for Unity 6 by Conquerror. Look at an object
 - Works without code: connect everything with Inspector events
 - Input System, legacy Input Manager, or both
 - Built-in, URP and HDRP
+- Safe with Fast Enter Play Mode (no static state)
 
 ## Requirements
 
@@ -28,7 +29,7 @@ Copy `Assets/Conquerror` into your project's `Assets` folder.
 3. Add `InteractionPromptUI` to an empty object in the scene.
 4. Press Play, look at the object, press **E**.
 
-If the prompt text is blank, run **Window > TextMeshPro > Import TMP Essential Resources**. **Conquerror > Interaction > Validate Setup** checks your setup in one click.
+If the prompt text is blank, run **Window > TextMeshPro > Import TMP Essential Resources**.
 
 ## Demo
 

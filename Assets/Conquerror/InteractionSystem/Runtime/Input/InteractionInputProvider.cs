@@ -5,11 +5,12 @@ namespace Conquerror.Interaction
 {
     public static class InteractionInputProvider
     {
-        public static Func<InteractKey, IInteractionInput> InputSystemFactory { get; set; }
+        const string InputSystemTypeName = "Conquerror.Interaction.InputSystemInteractionInput, Conquerror.Interaction.InputSystem";
 
         public static IInteractionInput Create(InteractKey key)
         {
-            if (InputSystemFactory != null) return InputSystemFactory(key);
+            Type inputSystemType = Type.GetType(InputSystemTypeName, false);
+            if (inputSystemType != null) return (IInteractionInput)Activator.CreateInstance(inputSystemType, key);
 
 #if ENABLE_LEGACY_INPUT_MANAGER
             return new LegacyInteractionInput(key);
